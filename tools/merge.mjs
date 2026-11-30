@@ -93,20 +93,23 @@ for (const f of fs.readdirSync(offExt)) {
   extIds.push(f.replace(/\.i18n\.json$/, ""));
 }
 
-// 5. 图标与文档
-for (const f of ["languagepack.png", "LICENSE.md", "ThirdPartyNotices.txt", "README.md", "CHANGELOG.md", "telemetry.json"]) {
+// 5. 图标（自绘，避免与官方语言包图标相似）与文档
+const ownIcon = path.join(ROOT, "assets", "icon.png");
+if (fs.existsSync(ownIcon)) fs.copyFileSync(ownIcon, path.join(stage, "languagepack.png"));
+for (const f of ["LICENSE.md", "ThirdPartyNotices.txt", "telemetry.json"]) {
   const p = path.join(OFFICIAL, f);
-  if (fs.existsSync(p)) {
-    const name = f === "README.md" ? "UPSTREAM-README.md" : f;
-    fs.copyFileSync(p, path.join(stage, name));
-  }
+  if (fs.existsSync(p)) fs.copyFileSync(p, path.join(stage, f));
 }
-fs.writeFileSync(path.join(stage, "README.md"),
-  `# Chinese But Microsoft (微软中文) Language Pack\n\n` +
-  `VS Code 的"微软式中文"语言包：逐词直译、保留英文语序、取词典第一义（重口味档）。\n\n` +
-  `语言 ID：\`microsoft-ch\`。切换到本包：命令面板 → Configure Display Language → 选择「微软中文」，重启生效。\n\n` +
-  `翻译覆盖：核心条目中 ${stats.mine} 条为本包重新翻译，${stats.official} 条沿用官方中文骨架，其余回退英文。\n\n` +
-  `本项目仅做界面文案替换，不含任何可执行代码。译文基于 MIT 许可的 vscode-loc 官方译文骨架二次创作。\n`);
+// 上游的 README / changelog 只作存档，别覆盖我们自己的用户文档
+for (const [from, to] of [["README.md", "UPSTREAM-README.md"], ["changelog.md", "UPSTREAM-CHANGELOG.md"]]) {
+  const p = path.join(OFFICIAL, from);
+  if (fs.existsSync(p)) fs.copyFileSync(p, path.join(stage, to));
+}
+// 用仓库里面向用户的 README / CHANGELOG
+const ownReadme = path.join(ROOT, "README.md");
+const ownChangelog = path.join(ROOT, "CHANGELOG.md");
+fs.copyFileSync(ownReadme, path.join(stage, "README.md"));
+fs.copyFileSync(ownChangelog, path.join(stage, "CHANGELOG.md"));
 
 // 6. package.json
 const template = JSON.parse(fs.readFileSync(path.join(ROOT, "tools", "package.template.json"), "utf8"));
