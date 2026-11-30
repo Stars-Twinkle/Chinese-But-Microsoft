@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.vsix
+
+# 过程产物（可重跑 tools 生成；保留 work/zh.json 作为译文源）
+work/batches/
+work/out/
+work/units.json
