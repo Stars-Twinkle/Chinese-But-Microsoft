@@ -2,7 +2,7 @@
   "name": "chinese-but-microsoft",
   "displayName": "Chinese But Microsoft (微软中文) Language Pack for Visual Studio Code",
   "description": "Language pack extension for Microsoft-style Chinese (zh-ms)",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "starstwinkle",
   "repository": {
     "type": "git",

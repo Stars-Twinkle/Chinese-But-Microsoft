@@ -1,52 +1,58 @@
 # Chinese But Microsoft (微软中文) Language Pack for Visual Studio Code
 
-VS Code 的**微软式中文**语言包：逐词直译、保留英文语序、取词典第一义、滥用「被 / 进行 / 当…时」。
+把 VS Code 界面换成**微软式中文**：逐词直译、保留英文语序、取词典第一义、不看语境。
+
+就是那种「每个字都认识，连起来不是人话」的味道——官方机翻的经典风格，致敬[微软式中文](https://zh.moegirl.org.cn/微软式中文)。
 
 ```
 文件(F)  编辑(E)  选择(S)  视图(V)  去(G)  运行(R)  终点站(T)  帮助(H)
 ```
 
-- 语言 ID：`zh-ms`，显示名「中文(微软)」
-- 与官方「中文(简体)」语言包**可共存**，在命令面板 → Configure Display Language 里切换，重启生效
-- 覆盖：核心界面 33,900 / 33,954 键（99.8%）；内置扩展 94 个翻译文件
-- 规模：解压 2.8 MB，vsix 约 0.9 MB，纯文本无代码
+## 效果
 
-## 已知边界
+| 正常中文 | 本语言包 |
+|---|---|
+| 命令面板 | 命令调色板 |
+| 源代码管理 | 源控制 |
+| 智能体 | 代理 |
+| 集成终端 | 被集成的终点站 |
+| 折叠未更改区域 | 塌陷未更改的区域 |
+| 查看定义 | 偷看定义 |
+| 产物 | 人工制品 |
+| 自动化 | 自动作用 |
+| 进度：运行中 | 运行在进步中 |
+| 复制到剪贴板 | 被复制到剪贴板 |
+| 此扩展是内置扩展，无法卸载 | 扩展是一个被内建的扩展并且不能被卸载 |
 
-- 第三方扩展（C++、Python 等）的文案与诊断由各扩展自带的 `*.zh-cn.json` 提供，自定义语言 ID 匹配不到，会回落英文
-- 编译器/语言服务的诊断原文（如 `expected a declaration`）不属于可本地化资源，任何语言包都翻不了
-- `Alt`、`Ctrl`、`URL`、`HTTP` 这类标识符不翻译
+长句会更明显，例如「当聊天被关闭时，不要在一个 Copilot 图标上显示推广。」「放置被取回的记忆在系统提示中。」
 
-## 翻译风格
+## 安装与切换
 
-规则与术语表见 [STYLE.md](STYLE.md)。核心几条：
+1. 在扩展视图里安装本扩展；
+2. 命令面板（`Ctrl+Shift+P`）→ **Configure Display Language**（配置显示语言）；
+3. 选择 **中文(微软)**，按提示重启 VS Code。
 
-1. 语序不动，状语调到最后
-2. 取词典第一义：`in progress` → 在进步中、`collapse` → 塌陷、`artifact` → 人工制品、`terminal` → 终点站
-3. 一律「被」字句；一律「您 / 此」；连接词铺开成「并且 / 或者 / 当…时 / 在…里面」
-4. 标点沿用 VS Code 习惯：半角 `()`、`: `、`...`，引号用 `“”`
-5. 占位符 `{0}`、`\n`、`$(icon)`、`command:` 链接一律原样保留
-6. 菜单助记符：菜单栏写字面量 `文件(F)`，按钮写 `是(&&Y)`
+想换回去随时再选 **中文(简体)** 或 English，重启即可。本包与官方中文语言包**可以同时安装**，互不覆盖。
 
-## 重新构建
+## 覆盖范围
 
-依赖：Node ≥ 20、本机已装 VS Code 1.148。
+- 核心界面 33,900 / 33,954 条文案（99.8%），含菜单、命令、设置项描述、通知、对话框
+- 内置扩展（Git、TypeScript、Markdown、Emmet 等）94 个翻译文件
+- 菜单栏保留单字母助记提示；按钮保留 `是(&&Y)` 形式的快捷键标记
+- 纯文本语言包，不含任何可执行代码，解压约 2.8 MB
 
-```bash
-node tools/prepare.mjs        # 从 VS Code 安装目录提取英文原文并去重
-node tools/make-batches.mjs   # 切成批次（外壳界面优先）
-# 翻译 work/batches/*.json → work/out/*.json（每批跑 node tools/check-batch.mjs bNNNN 校验）
-node tools/import-out.mjs     # 折叠进 work/zh.json（英文原文为键，可反复执行）
-node tools/merge.mjs          # 生成 dist/stage 与 package.json
-node tools/build.mjs          # 打包 vsix
-code --install-extension dist/chinese-but-microsoft-<version>.vsix --force
-node tools/rebuild-languagepacks.mjs   # 重建 %APPDATA%\Code\languagepacks.json 缓存
-```
+## 已知限制
 
-**升级必须同时改 `tools/package.template.json` 的 `version`**：VS Code 用 `md5(版本+uuid)` 做翻译缓存目录名，版本不变会一直吃旧缓存。
+- **第三方扩展的文案与诊断仍是英文**。它们各自自带 `*.zh-cn.json` 语言资源，按标准语言代码匹配，本包的 `zh-ms` 匹配不到，只能回落英文
+- **编译器/语言服务的报错原文翻不了**（如 `expected a declaration`），这类文本由 C/C++ 等引擎直接产出，不属于可本地化资源
+- `Alt`、`Ctrl`、`URL`、`HTTP`、`JSON` 等标识符保持原样
+- 译法是有意"不正常"的，属于玩梗；需要工作时读得顺手的界面请用官方「中文(简体)」
 
-术语替换（如 `终端 → 终点站`）在 `tools/merge.mjs` 的 `TERM_OVERRIDES` 里加一行即可。
+## 许可与致谢
 
-## 许可
+- 译文骨架来自 [microsoft/vscode-loc](https://github.com/microsoft/vscode-loc)（MIT），署名与许可随包附带
+- 本项目 MIT 许可，见 [LICENSE.md](LICENSE.md)
 
-译文骨架来自 [microsoft/vscode-loc](https://github.com/microsoft/vscode-loc)（MIT），见 `LICENSE.md` 与 `ThirdPartyNotices.txt`。
+---
+
+开发/重新构建相关的说明见仓库中的 [DEVELOPMENT.md](DEVELOPMENT.md)。

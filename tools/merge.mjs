@@ -96,20 +96,20 @@ for (const f of fs.readdirSync(offExt)) {
 // 5. 图标（自绘，避免与官方语言包图标相似）与文档
 const ownIcon = path.join(ROOT, "assets", "icon.png");
 if (fs.existsSync(ownIcon)) fs.copyFileSync(ownIcon, path.join(stage, "languagepack.png"));
-for (const f of ["LICENSE.md", "ThirdPartyNotices.txt", "telemetry.json"]) {
+for (const f of ["ThirdPartyNotices.txt", "telemetry.json"]) {
   const p = path.join(OFFICIAL, f);
   if (fs.existsSync(p)) fs.copyFileSync(p, path.join(stage, f));
 }
-// 上游的 README / changelog 只作存档，别覆盖我们自己的用户文档
-for (const [from, to] of [["README.md", "UPSTREAM-README.md"], ["changelog.md", "UPSTREAM-CHANGELOG.md"]]) {
+// 上游的 README / changelog / LICENSE 只作存档，别覆盖我们自己的用户文档
+for (const [from, to] of [["README.md", "UPSTREAM-README.md"], ["changelog.md", "UPSTREAM-CHANGELOG.md"], ["LICENSE.md", "UPSTREAM-LICENSE.md"]]) {
   const p = path.join(OFFICIAL, from);
   if (fs.existsSync(p)) fs.copyFileSync(p, path.join(stage, to));
 }
-// 用仓库里面向用户的 README / CHANGELOG
-const ownReadme = path.join(ROOT, "README.md");
-const ownChangelog = path.join(ROOT, "CHANGELOG.md");
-fs.copyFileSync(ownReadme, path.join(stage, "README.md"));
-fs.copyFileSync(ownChangelog, path.join(stage, "CHANGELOG.md"));
+// 用仓库里面向用户的 README / CHANGELOG / LICENSE
+for (const f of ["README.md", "CHANGELOG.md", "LICENSE.md"]) {
+  const p = path.join(ROOT, f);
+  if (fs.existsSync(p)) fs.copyFileSync(p, path.join(stage, f));
+}
 
 // 6. package.json
 const template = JSON.parse(fs.readFileSync(path.join(ROOT, "tools", "package.template.json"), "utf8"));
