@@ -39,7 +39,7 @@ function manualZip() {
       if (e.isDirectory()) walk(p, rel); else files.push({ rel, data: fs.readFileSync(p) });
     }
   };
-  walk(STAGE, "");
+  walk(STAGE, "extension");
   files.push({ rel: "extension.vsixmanifest", data: Buffer.from(manifest()) });
   files.push({ rel: "[Content_Types].xml", data: Buffer.from(contentTypes()) });
 
@@ -86,7 +86,7 @@ function manifest() {
       <Property Id="Microsoft.VisualStudio.Code.Engine" Value="${pkg.engines.vscode}" />
       <Property Id="Microsoft.VisualStudio.Code.ExtensionDependencies" Value="" />
       <Property Id="Microsoft.VisualStudio.Code.ExtensionPack" Value="" />
-      <Property Id="Microsoft.VisualStudio.Code.LocalizedLanguages" Value="microsoft-ch" />
+      <Property Id="Microsoft.VisualStudio.Code.LocalizedLanguages" Value="${escapeXml(pkg.contributes.localizations[0].languageId)}" />
     </Properties>
     <Icon>extension/languagepack.png</Icon>
   </Metadata>
@@ -103,11 +103,11 @@ function manifest() {
 function contentTypes() {
   return `<?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension=".json" ContentType="application/json"/>
-  <Default Extension=".vsixmanifest" ContentType="text/xml"/>
-  <Default Extension=".png" ContentType="image/png"/>
-  <Default Extension=".md" ContentType="text/markdown"/>
-  <Default Extension=".txt" ContentType="text/plain"/>
+  <Default Extension="json" ContentType="application/json"/>
+  <Default Extension="vsixmanifest" ContentType="text/xml"/>
+  <Default Extension="png" ContentType="image/png"/>
+  <Default Extension="md" ContentType="text/markdown"/>
+  <Default Extension="txt" ContentType="text/plain"/>
 </Types>`;
 }
 
