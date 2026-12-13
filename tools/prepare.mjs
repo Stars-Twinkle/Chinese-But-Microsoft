@@ -1,12 +1,11 @@
 // 收集 VS Code 核心界面全部英文原文，去重、分层，产出 work/units.json
 import fs from "node:fs";
 import path from "node:path";
+import { resolveApp, resolveLocalePack } from "./paths.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const APP = process.env.VSCODE_APP ||
-  "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Microsoft VS Code\\661626d0e7\\resources\\app";
-const OFFICIAL = process.env.VSCODE_LOCALE_PACK ||
-  "C:\\Users\\Administrator\\.vscode\\extensions\\ms-ceintl.vscode-language-pack-zh-hans-1.131.2026090407";
+const APP = resolveApp();
+const OFFICIAL = resolveLocalePack();
 
 const keys = JSON.parse(fs.readFileSync(path.join(APP, "out", "nls.keys.json"), "utf8"));
 const msgs = JSON.parse(fs.readFileSync(path.join(APP, "out", "nls.messages.json"), "utf8"));

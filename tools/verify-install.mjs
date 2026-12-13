@@ -1,9 +1,9 @@
 // 校验已安装的微软中文语言包：清单、语言 ID、覆盖率、抽样对照
 import fs from "node:fs";
 import path from "node:path";
+import { resolveApp } from "./paths.mjs";
 
-const APP = process.env.VSCODE_APP ||
-  "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Microsoft VS Code\\661626d0e7\\resources\\app";
+const APP = resolveApp();
 const HOME = process.env.USERPROFILE;
 const extRoot = path.join(HOME, ".vscode", "extensions");
 

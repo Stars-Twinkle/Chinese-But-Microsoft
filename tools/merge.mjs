@@ -1,12 +1,10 @@
 // 合并所有批次译文 → translations/main.i18n.json，并生成扩展清单与打包目录
 import fs from "node:fs";
 import path from "node:path";
+import { resolveLocalePack } from "./paths.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const APP = process.env.VSCODE_APP ||
-  "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Microsoft VS Code\\661626d0e7\\resources\\app";
-const OFFICIAL = process.env.VSCODE_LOCALE_PACK ||
-  "C:\\Users\\Administrator\\.vscode\\extensions\\ms-ceintl.vscode-language-pack-zh-hans-1.131.2026090407";
+const OFFICIAL = resolveLocalePack(); // merge 只读官方语言包，不碰 VS Code 应用目录
 
 const { refs } = JSON.parse(fs.readFileSync(path.join(ROOT, "work", "units.json"), "utf8"));
 const official = JSON.parse(fs.readFileSync(path.join(OFFICIAL, "translations", "main.i18n.json"), "utf8"));

@@ -13,15 +13,30 @@ const out = path.join(DIST, `${pkg.name}-${pkg.version}.vsix`);
 fs.mkdirSync(DIST, { recursive: true });
 fs.rmSync(out, { force: true });
 
-function tryVsce() {
+// 找得到哪个包运行器就用哪个；VSCE_RUNNER 可强制指定（如 "pnpm dlx"）
+function hasCommand(cmd) {
   try {
-    execFileSync("npx", ["--yes", "@vscode/vsce", "package", "--no-dependencies", "--out", out],
-      { cwd: STAGE, stdio: "inherit", shell: true, timeout: 300000 });
-    return fs.existsSync(out);
-  } catch (e) {
-    console.log("vsce 打包失败，改用内置 zip 兜底：" + e.message.split("\n")[0]);
-    return false;
+    execFileSync(process.platform === "win32" ? "where" : "which", [cmd], { stdio: "ignore" });
+    return true;
+  } catch { return false; }
+}
+
+function runners() {
+  if (process.env.VSCE_RUNNER) return [process.env.VSCE_RUNNER.split(" ").filter(Boolean)];
+  return [["npx", "--yes"], ["npm", "exec", "--yes", "--"], ["pnpm", "dlx"]].filter(([cmd]) => hasCommand(cmd));
+}
+
+function tryVsce() {
+  const args = ["@vscode/vsce", "package", "--no-dependencies", "--out", out];
+  for (const [cmd, ...pre] of runners()) {
+    try {
+      execFileSync(cmd, [...pre, ...args], { cwd: STAGE, stdio: "inherit", shell: true, timeout: 300000 });
+      if (fs.existsSync(out)) return true;
+    } catch (e) {
+      console.log(`${cmd} 打包失败，改用下一个方案：` + String(e.message).split("\n")[0]);
+    }
   }
+  return false;
 }
 
 const CRC = (() => {
@@ -39,7 +54,7 @@ function manualZip() {
       if (e.isDirectory()) walk(p, rel); else files.push({ rel, data: fs.readFileSync(p) });
     }
   };
-  walk(STAGE, "extension");
+  walk(STAGE, "extension"); // VSIX 的内容必须挂在 extension/ 下，否则装上去是空包
   files.push({ rel: "extension.vsixmanifest", data: Buffer.from(manifest()) });
   files.push({ rel: "[Content_Types].xml", data: Buffer.from(contentTypes()) });
 
@@ -86,7 +101,7 @@ function manifest() {
       <Property Id="Microsoft.VisualStudio.Code.Engine" Value="${pkg.engines.vscode}" />
       <Property Id="Microsoft.VisualStudio.Code.ExtensionDependencies" Value="" />
       <Property Id="Microsoft.VisualStudio.Code.ExtensionPack" Value="" />
-      <Property Id="Microsoft.VisualStudio.Code.LocalizedLanguages" Value="${escapeXml(pkg.contributes.localizations[0].languageId)}" />
+      <Property Id="Microsoft.VisualStudio.Code.LocalizedLanguages" Value="${escapeXml(pkg.contributes.localizations.map(l => l.languageId).join(","))}" />
     </Properties>
     <Icon>extension/languagepack.png</Icon>
   </Metadata>

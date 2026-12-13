@@ -6,3 +6,8 @@ dist/
 work/batches/
 work/out/
 work/units.json
+
+# 迁移到本机时附带的本地数据，不进仓库
+_sessions/
+_仓库信息.txt
+_项目说明.txt
